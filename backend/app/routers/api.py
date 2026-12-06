@@ -1,6 +1,6 @@
 from __future__ import annotations
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel
 from app.services import lease as svc
 
 router = APIRouter()
@@ -35,14 +35,73 @@ class IdBody(BaseModel):
     ID: int
 
 
+class ClientCreateBody(BaseModel):
+    MAC: str
+    主机名: str
+    首选池ID: int | None = None
+    备注: str = ""
+
+
+class ClientPoolBody(BaseModel):
+    客户端ID: int
+    首选池ID: int
+
+
+class ExhaustModeBody(BaseModel):
+    池ID: int
+    听法: str
+
+
+class QueueWakeBody(BaseModel):
+    池ID: int | None = None
+
+
 @router.get("/网段池")
 def pools():
     return svc.list_pools()
 
 
+@router.get("/网段池/池况")
+def pool_status():
+    return svc.pool_status()
+
+
+@router.post("/网段池/耗尽听法")
+def set_exhaust_mode(body: ExhaustModeBody):
+    try:
+        pool = svc.set_exhaust_mode(body.池ID, body.听法)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"结果": "已保存", "池ID": pool["id"], "池名": pool["name"], "听法": pool["exhaust_mode"]}
+
+
+@router.post("/夹具/{name}")
+def fixture(name: str):
+    try:
+        return svc.fill_fixture(name)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.get("/客户端签")
 def clients():
     return svc.list_clients()
+
+
+@router.post("/客户端签")
+def create_client(body: ClientCreateBody):
+    try:
+        return svc.create_client(body.MAC, body.主机名, body.首选池ID, body.备注)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.post("/客户端签/换池")
+def switch_client_pool(body: ClientPoolBody):
+    try:
+        return svc.switch_client_pool(body.客户端ID, body.首选池ID)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/索址单")
@@ -98,8 +157,27 @@ def reclaim(body: IdBody):
 
 
 @router.get("/拒授壁")
-def naks():
-    return svc.list_naks()
+def naks(
+    q: str | None = Query(None, description="按原因/主机名/MAC/客户端ID/池名检索"),
+    kind: str | None = Query(None, description="分类：池耗尽/止授/冲突/Request不符"),
+):
+    return svc.list_naks(q=q, kind=kind)
+
+
+@router.get("/耗尽排队")
+def queue(
+    池ID: int | None = Query(None),
+    状态: str | None = Query(None),
+):
+    return svc.list_queue(pool_id=池ID, status=状态)
+
+
+@router.post("/耗尽排队/推进")
+def queue_wake(body: QueueWakeBody):
+    try:
+        return svc.wake_queue(body.池ID)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/半协商")

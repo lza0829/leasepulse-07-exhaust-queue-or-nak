@@ -11,7 +11,7 @@ export default function Expire() {
   return (
     <div className="page">
       <h1>到期镰</h1>
-      <p className="lead">回收后地址离开占用映，可再被索址挑走。</p>
+      <p className="lead">回收后地址离开占用映，可再被索址挑走。若该池耗尽听法为「排队等回收」且有排队中客户端，回收会自动把队首推进成可 Ack 的 Offer（消息里给出队列/Offer/IP）；当场拒授档不会因回收补 Offer。</p>
       <div className="panel">
         <div className="row">
           <label>租约ID<input type="number" value={lid} onChange={(e) => setLid(+e.target.value || 0)} /></label>

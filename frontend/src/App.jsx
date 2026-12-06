@@ -7,6 +7,7 @@ import Leases from "./pages/Leases";
 import Renew from "./pages/Renew";
 import Expire from "./pages/Expire";
 import Nak from "./pages/Nak";
+import Queue from "./pages/Queue";
 import Half from "./pages/Half";
 import Policy from "./pages/Policy";
 import Occupancy from "./pages/Occupancy";
@@ -21,6 +22,7 @@ const links = [
   ["/renew", "续租鼓"],
   ["/expire", "到期镰"],
   ["/nak", "拒授壁"],
+  ["/queue", "耗尽排队"],
   ["/half", "半协商"],
   ["/policy", "脉钉板"],
   ["/occupancy", "占用映"],
@@ -55,6 +57,7 @@ export default function App() {
           <Route path="/renew" element={<Renew />} />
           <Route path="/expire" element={<Expire />} />
           <Route path="/nak" element={<Nak />} />
+          <Route path="/queue" element={<Queue />} />
           <Route path="/half" element={<Half />} />
           <Route path="/policy" element={<Policy />} />
           <Route path="/occupancy" element={<Occupancy />} />
